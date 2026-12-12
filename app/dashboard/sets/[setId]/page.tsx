@@ -18,17 +18,19 @@ type SetRow = {
 export default async function SetDetailPage({
   params,
 }: {
-  params: { setId: string };
+  params: Promise<{ setId: string }>;
 }) {
   const supabase = await createServer();
 
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
+  const { setId } = await params;
+
   const { data: set, error } = await supabase
     .from("sets")
     .select("*")
-    .eq("id", params.setId)
+    .eq("id", setId)
     .eq("user_id", user.id)
     .single();
 
